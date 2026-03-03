@@ -1,51 +1,36 @@
 <!DOCTYPE html>
-<html lang="en"
-      xmlns:th="http://www.thymeleaf.org"
+<html xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{product/_layout}">
 <head>
-    <meta charset="UTF-8">
     <title>Edit Product</title>
 </head>
 <body>
-<div layout:fragment="content" class="container body-content">
-    <h3>Chỉnh sửa sản phẩm</h3>
-    <hr />
-    <form th:action="@{/products/edit}" th:object="${product}" method="post" enctype="multipart/form-data">
-
+<div layout:fragment="content" class="container">
+    <h2>Edit Product</h2>
+    <form th:action="@{/products/save}" th:object="${product}" method="post">
         <input type="hidden" th:field="*{id}" />
 
-        <div class="form-group mb-3">
-            <label for="name">Tên sản phẩm:</label>
-            <input class="form-control" type="text" th:field="*{name}" id="name">
-            <div class="alert alert-warning" th:if="${#fields.hasErrors('name')}" th:errors="*{name}"></div>
+        <div class="mb-3">
+            <label class="form-label">Name:</label>
+            <input type="text" th:field="*{name}" class="form-control" />
         </div>
-
-        <div class="form-group mb-3">
-            <label for="price">Giá:</label>
-            <input class="form-control" type="number" th:field="*{price}" id="price">
-            <div class="alert alert-warning" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></div>
+        <div class="form-group">
+            <label for="image">Image URL:</label>
+            <input class="form-control" type="text" th:field="*{image}" id="image" placeholder="http://image.jpg">
         </div>
-
-        <div class="form-group mb-3">
-            <label>Hình ảnh hiện tại:</label><br/>
-            <img th:src="@{'/images/' + *{image}}" height="100" class="mb-2" th:if="*{image != null}"/>
-            <input class="form-control" type="file" name="imageProduct" accept="image/png,image/jpeg">
+        <div class="mb-3">
+            <label class="form-label">Price:</label>
+            <input type="number" th:field="*{price}" class="form-control" />
         </div>
-
-        <div class="form-group mb-3">
-            <label for="category">Danh mục:</label>
-            <select th:field="*{category.id}" class="form-control" id="category">
-                <option th:each="cat : ${categories}"
-                        th:value="${cat.id}"
-                        th:text="${cat.name}"></option>
+        <div class="mb-3">
+            <label class="form-label">Category:</label>
+            <select th:field="*{category}" class="form-control">
+                <option th:each="cat : ${categories}" th:value="${cat.id}" th:text="${cat.name}"></option>
             </select>
         </div>
-
-        <div class="mt-3">
-            <button type="submit" class="btn btn-primary">Lưu thay đổi</button>
-            <a th:href="@{/products}" class="btn btn-secondary">Quay lại</a>
-        </div>
+        <button type="submit" class="btn btn-success">Update Product</button>
+        <a th:href="@{/products}" class="btn btn-secondary">Cancel</a>
     </form>
 </div>
 </body>

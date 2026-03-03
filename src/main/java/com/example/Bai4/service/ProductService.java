@@ -1,67 +1,35 @@
 package com.example.Bai4.service;
 
+import com.example.Bai4.model.Product;
+import com.example.Bai4.repository.CategoryRepository;
+import com.example.Bai4.repository.ProductRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.web.multipart.MultipartFile;
-import java.io.IOException;
-import java.nio.file.*;
-import java.util.*;
-import com.example.Bai4.model.*;
+
+import java.util.List;
+
 @Service
 public class ProductService {
-    private List<Product> listProduct = new ArrayList<>();
 
-    public List<Product> getAll() {
-        return listProduct;
+    @Autowired
+    private ProductRepository productRepository;
+
+    @Autowired
+    private CategoryRepository categoryRepository;
+
+    public List<Product> getAllProducts() {
+        return productRepository.findAll();
     }
 
-    public Product get(int id) {
-        return listProduct.stream()
-                .filter(p -> p.getId() == id)
-                .findFirst()
-                .orElse(null);
+    public void saveProduct(Product product) {
+        productRepository.save(product);
     }
 
-    public void add(Product newProduct) {
-        int maxId = listProduct.stream()
-                .mapToInt(Product::getId)
-                .max()
-                .orElse(0);
-        newProduct.setId(maxId + 1);
-        listProduct.add(newProduct);
+    public Product getProductById(int id) {
+        return productRepository.findById(id).orElse(null);
     }
 
-    public void update(Product editProduct) {
-        Product find = get(editProduct.getId());
-        if (find != null) {
-            find.setPrice(editProduct.getPrice());
-            find.setName(editProduct.getName());
-            if (editProduct.getImage() != null) {
-                find.setImage(editProduct.getImage());
-            }
-        }
-    }
-
-    public void updateImage(Product newProduct, MultipartFile imageProduct) {
-        String contentType = imageProduct.getContentType();
-        if (contentType == null || !contentType.startsWith("image/")) {
-            throw new IllegalArgumentException("Tệp tải lên không phải là hình ảnh!");
-        }
-
-        if (!imageProduct.isEmpty()) {
-            try {
-                Path dirImages = Paths.get("static/images");
-                if (!Files.exists(dirImages)) {
-                    Files.createDirectories(dirImages);
-                }
-
-                String newFileName = UUID.randomUUID() + "_" + imageProduct.getOriginalFilename();
-                Path pathFileUpload = dirImages.resolve(newFileName);
-                Files.copy(imageProduct.getInputStream(), pathFileUpload, StandardCopyOption.REPLACE_EXISTING);
-
-                newProduct.setImage(newFileName);
-            } catch (IOException e) {
-                e.printStackTrace(); // Xử lý ngoại lệ phù hợp với ứng dụng của bạn
-            }
-        }
+    public void deleteProduct(int id) {
+        productRepository.deleteById(id);
     }
 }
